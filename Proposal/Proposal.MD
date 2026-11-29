@@ -63,5 +63,5 @@ Furthermore, the ability to apply a trained network to the same classes across d
 - Include figures if helpful (e.g., sample graph).  
 - Submit PDF in Github by [due date].  
 
-**Student Signature(s):** [Typed name]  
-[Date]
+**Student Signature(s):** [Reza Abdollahi, Morteza Najafi]  
+[1405.08.29]
