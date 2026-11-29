@@ -52,7 +52,7 @@ Standard accuracy is inadequate for highly skewed datasets where the cost of a f
 The implementation of this project faces several key challenges, primarily stemming from the integration of the RACER algorithm with large-scale graph data. First, since RACER exclusively processes categorical data, discretizing the continuous numeric features of standard graph datasets (e.g., the 166 numeric attributes in the Elliptic dataset) may lead to unwanted information loss. Second, RACER's methodology involves initializing a unique rule for every training instance; scaling this rule composition phase for large graphs poses significant computational and memory overheads. Finally, the semantic graph rewiring phase requires computing pairwise rule similarities, resulting in a quadratic O(N^2) complexity, which, alongside the risk of excessively densifying the graph and triggering the over-smoothing problem in GCNs, presents substantial scalability challenges.
 
 ## References
-- Yang, L., et al. (2024). REFUEL: rule extraction for imbalanced neural node classification. Machine Learning, Springer.
+- Markwald, M., & Demidova, E. (2024). REFUEL: rule extraction for imbalanced neural node classification. Machine Learning, Springer.
 - Basiri, J., Taghiyareh, F., & Faili, H. (2017). RACER: accurate and efficient classification based on rule aggregation approach. Neural Computing and Applications, 29, 93-104.
 - Wang, Z., et al. (2021). Relaxed Graph Convolutional Networks.
 - Zhao, J., et al. (2021). GraphSMOTE: Imbalanced Node Classification on Graphs with Directed Graphs. WSDM.
