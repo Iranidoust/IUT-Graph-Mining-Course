@@ -16,7 +16,7 @@
 
 ## Abstract
 
-Financial assets may exhibit *lead–lag relationships*, where a significant price movement in one asset precedes a movement in the same direction in another. As these relationships change over time, they can be represented as directed, time-stamped edges in a dynamic graph. This project formulates the problem as **temporal link prediction**, with assets as nodes and historical relationships as edges. First, the dataset and code of the reference study will be prepared, and GraphMixer will be run to reproduce its main reported results as closely as possible. Two possible extensions will then be investigated: combining a GNN with GRU or LSTM to model changes in graph relationships over time, and assigning edge weights based on the strength of historical relationships between assets. Combining these ideas may also be examined. The aim is to assess their effects on future-link prediction, without assuming that performance will necessarily improve.
+Financial assets may exhibit *lead–lag relationships*, where a significant price movement in one asset precedes a movement in the same direction in another. As these relationships change over time, they can be represented as directed, time-stamped edges in a dynamic graph. This project formulates the problem as **temporal link prediction**, with assets as nodes and historical relationships as edges. First, the dataset and code of the reference study will be prepared, and GraphMixer will be run to reproduce its main reported results as closely as possible. The primary extension assigns each historical edge a weight based on the smoothed historical frequency with which a qualifying leader movement is followed by an aligned follower movement. The weight will be added to GraphMixer's historical edge features. A GNN–GRU/LSTM alternative may also be investigated if resources permit. The aim is to assess their effects on future-link prediction, without assuming that performance will necessarily improve.
 
 ## Problem and Motivation
 
@@ -24,12 +24,12 @@ Financial markets consist of related assets, including stocks and commodities. T
 
 Krstev et al. [1] represent assets as nodes and lead–lag events as directed, time-stamped edges. GraphMixer performed well in their experiments; therefore, we do not assume in advance that the model is inadequate. However, two questions remain worth investigating. First, could combining graph-based structural feature extraction with recurrent models such as GRU or LSTM provide a more suitable representation of changes in relationships over time? Second, could explicitly representing *relationship strength* as an edge weight, rather than considering only whether an edge exists, provide useful information to the model? In the reference framework, edge occurrence is determined by a threshold-based condition, although certain price and financial information has also been considered among model features.
 
-Our main question is whether these proposed changes affect the quality of future directed-link prediction. The project relates to dynamic graphs, link prediction, edge attributes, and graph representation learning. It focuses on relationships between assets, rather than price forecasting or investment advice. The final extension will be selected after reproducing the baseline and examining the data and implementation feasibility.
+Our main question is whether these proposed changes affect the quality of future directed-link prediction. The project relates to dynamic graphs, link prediction, edge attributes, and graph representation learning. It focuses on relationships between assets, rather than price forecasting or investment advice. The historical-weight extension is the primary planned approach; a recurrent alternative is optional.
 
 ## Objectives
 
 - **Baseline reproduction:** Prepare the data, run the reference GraphMixer implementation, and compare the obtained results with those reported in the paper by the progress report.
-- **Graph-based extensions:** Assess the feasibility of combining a GNN with GRU/LSTM and weighting edges according to the strength of historical relationships; select and implement at least one justified approach by the final report.
+- **Graph-based extensions:** Implement and evaluate the historical-frequency weighted-edge GraphMixer described below; if feasible, also investigate a GNN–GRU/LSTM alternative.
 - **Fair evaluation:** Compare the extended approach with the reproduced GraphMixer baseline using the same chronological splits and evaluation metrics.
 - **Result analysis:** Examine the contributions of edge weights or temporal modeling through ablation experiments, and report limitations even if performance does not improve.
 
@@ -37,26 +37,69 @@ Our main question is whether these proposed changes affect the quality of future
 
 Krstev et al. [1] formulate financial lead–lag detection as temporal graph link prediction and compare multiple methods. In their experiments, GraphMixer achieved stronger results than the other evaluated models. GraphMixer [2] uses a relatively lightweight MLP-based architecture to process interaction histories and structural information. TGAT [3] applies time-aware attention, while TGN [4] maintains memory of past interactions. In spatio-temporal learning, DCRNN [5] illustrates the combination of graph operations and recurrent modeling for dynamic data. DyGFormer [6] provides a Transformer-based approach to interaction histories. These methods inform possible design choices, but this project does not commit to implementing all of them. Its proposed direction is to investigate edge weights derived from historical relationship strength and the possible combination of graph representations with GRU or LSTM for this financial task. The precise novelty of these ideas will be checked before final implementation.
 
+### Numerical results of the reference paper
+
+For the main setting, the paper reports the following **test results, mean ± standard deviation over five runs**, for GraphMixer (GM), with $\epsilon = 5\%$ and $\tau = 1$ day [1, Tables 1–2]. AAUC in the paper denotes area under the ROC curve (ROC-AUC).
+
+| Lead–lag event definition | AP | ROC-AUC | Recall@1 | Recall@5 | Recall@10 | MRR |
+|---|---:|---:|---:|---:|---:|---:|
+| Aligned increases **or** aligned decreases | 0.787 ± 0.002 | 0.845 ± 0.006 | 0.409 ± 0.020 | 0.859 ± 0.024 | 0.993 ± 0.005 | 0.474 ± 0.022 |
+| Aligned increases only | 0.791 ± 0.000 | 0.832 ± 0.000 | 0.436 ± 0.027 | 0.910 ± 0.027 | 0.996 ± 0.005 | 0.503 ± 0.017 |
+
+For context, GM-TNF achieves AP 0.749 ± 0.005 and ROC-AUC 0.814 ± 0.004 in the first setting. The paper selects models using the both-directions setting and applies them as-is to the increases-only setting. These are published reference numbers, **not results already reproduced by this project**. The comparison depends on the paper's negative-sampling and ranking protocol; high Recall@10 is not an estimate of trading profitability or causal strength.
+
 ## Proposed Methodology
 
 ### Dataset(s)
 
-The project will use the public dataset and code of Krstev et al. [1]. It contains **37 assets (29 stocks and 8 commodities)** observed daily from **2019 to 2024**. Assets are nodes, and lead–lag events are directed, time-stamped edges. Under the reference definition, an edge occurs when consecutive-day returns of two assets are directionally aligned and exceed a fixed threshold. Data will be divided chronologically into training, validation, and test sets.
+The project will use the public dataset and code of Krstev et al. [1]. The raw data were collected through CityFalcon APIs from NYSE and CME Group: **37 assets, comprising 29 stocks and 8 commodities**, selected across energy, technology, materials, automotive and industrials. The paper's data-collection section gives **17 June 2019–12 June 2024**, at daily resolution. It reports **1,257 time steps** after omitting market closures; for $\epsilon = 5\%$ and $\tau = 1$, the mean node degree is 2.99 ± 3.16 and the mean number of links per day is 14.04 ± 34.82 [1, Appendix B]. These figures describe the authors' graph, not results from our own preprocessing.
+
+**Node and edge features.** Each asset has a 384-dimensional description embedding, obtained from GPT-4o-generated descriptions using paraphrase-MiniLM-L6-v2. The collected daily data include close, open, high, low, change, percentage change, VWAP, technical indicators (ADX, RSI, Williams %R, DEMA, TEMA, WMA and standard deviation), and CityFalcon sentiment. The paper evaluates three feature configurations: description embeddings only (384 dimensions per node, 768 per edge); embeddings plus closing price (385/770); and embeddings plus prices, financial indicators and sentiment (400/800). Edge features concatenate the source and destination asset vectors [1, §4.1]. In ordinary GM, description embeddings are used for nodes and time-varying features are incorporated into links; GM-TNF treats temporal node features differently [1, Appendix E]. The exact available columns, missing-value treatment and feature timestamps will be verified against the released files and implementation.
+
+**Event definition and graph parameters.** Let $P_{i,t}$ be the closing price and $r_{i,t} = 100\frac{P_{i,t}-P_{i,t-1}}{P_{i,t-1}}$ the daily percentage return. For $i\ne j$, a directed event $i\to j$ with leader date s exists if, for $\epsilon = 5$ and $\tau = 1$ trading step, either $r_{i,s}\ge\epsilon$ and $r_{j,s+\tau}\ge\epsilon$, or $r_{i,s}\le-\epsilon$ and $r_{j,s+\tau}\le-\epsilon$. The increases-only scenario retains only the first condition. Thus the threshold is **5% for each return**, not a 5% difference between the two; $\tau$ is a lag in daily observations, not an edge weight. The follower need not move by the same magnitude as the leader. The paper timestamps the edge at the leader date s, but its label becomes observable only after the close at $s+\tau$. For sensitivity analysis it considers $\epsilon\in\{4\%,5\%,6\%\}$ and $\tau\in\{1,2,7,10,14,21\}$ days [1, Table 6]. The exact calendar/trading-day interpretation and implementation will be checked before regenerating each graph.
+
+**Chronological split and reporting caveat.** The paper specifies source-event dates of 17 June 2019–19 June 2023 for training, 20 June–18 December 2023 for validation, and 19 December 2023–12 June 2024 for testing. It also reports 1,037, 130 and 130 trading days for these splits [1, Appendix D], which sum to **1,297**, inconsistent with its stated **1,257** total time steps. Appendix B also gives the dataset endpoints in the reverse order to §3.2. We will not silently reconcile these discrepancies: the released timestamps and split code will be checked, actual counts reported, and any deviation from the paper documented. Events crossing split boundaries will be handled by follower-observation time to prevent leakage, with any departure from the reference implementation explicitly reported.
 
 ### Techniques and Algorithms
 
-**Phase 1 — Reproduction:** The data and environment will be prepared, and GraphMixer run with the reference chronological splits, negative sampling, and settings. Results and discrepancies will be documented in the progress report.
+**Phase 1 — Reproduction:** Prepare the data and run the released GraphMixer implementation with the reference chronological splits, feature configurations, negative sampling, and settings, subject to the timestamp checks above. The paper reports batch size 128, `structure_time_gap` 55, `num_neighbors` 1, Adam learning rate 0.0001, binary cross-entropy and 90 epochs [1, Appendix D]. These are model parameters, distinct from event lag $\tau$. Reproduce five runs where feasible and document discrepancies and any implementation differences.
 
-**Phase 2 — Extension:** Two ideas are proposed:
+**Phase 2 — Proposed weighted GraphMixer:** The primary extension estimates an ordered pair's historical tendency to repeat an aligned event; it does **not** equate a large single-day price change with a strong lead–lag relationship. For each ordered pair $(i,j)$, let $L=60$ daily observations and let u be the completion time of a historical edge $i\to j$ whose leader date is $s=u-\tau$. Immediately **before** processing the event completed at u, define the eligible historical leader dates
 
-- **GNN–recurrent combination:** Use a GNN to extract structural features from consecutive graph snapshots, followed by GRU or LSTM to learn their temporal changes. The final architecture will depend on feasibility testing.
-- **Weighted-edge graphs:** Assign a weight to each historical relationship based on the magnitude of the two assets' aligned return movements, or another measure of relationship strength computed using past data only. The weight may be used as an edge feature or in graph aggregation; the implementation will be chosen after examining the code.
+$$
+H_{ij,u}=\{d: u-L\le d,\ d+\tau<u,\ r_{i,d}\ \text{and}\ r_{j,d+\tau}\ \text{are available}\}.
+$$
 
-If feasible, the two extensions may also be combined. At least one justified extension will be implemented by the final report.
+The strict inequality excludes the event itself and all events completing at the same time. For the both-directions scenario, define
+
+$$
+A_{i,d}=\mathbf{1}\{|r_{i,d}|\ge\epsilon\},
+$$
+
+$$
+B_{ij,d}=\mathbf{1}\left\{\begin{aligned}
+&r_{i,d}\ge\epsilon,\ r_{j,d+\tau}\ge\epsilon\\
+&\text{or } r_{i,d}\le-\epsilon,\ r_{j,d+\tau}\le-\epsilon
+\end{aligned}\right\}.
+$$
+
+For the increases-only scenario replace A by $\mathbf{1}\{r_{i,d}\ge\epsilon\}$ and B by $\mathbf{1}\{r_{i,d}\ge\epsilon,\ r_{j,d+\tau}\ge\epsilon\}$. Let $n_{ij}(u)=\sum_{d\in H_{ij,u}} A_{i,d}$ and $k_{ij}(u)=\sum_{d\in H_{ij,u}} B_{ij,d}$. The scalar weight assigned to the completed historical edge is
+
+$$
+w_{ij}(u)=\frac{k_{ij}(u)+1}{n_{ij}(u)+2}\in[0,1].
+$$
+
+This is a Beta(1,1)-smoothed estimate of the frequency of follower alignment conditional on a qualifying leader movement. It includes non-events in the denominator, uses only past completed outcomes, gives 0.5 when there is no eligible history, and is computed separately for $i\to j$ and $j\to i$. At the beginning of the dataset, $H_{ij,u}$ is truncated to available observations; dates with missing required returns are excluded from **both** counts. $L=60$ and the prior are proposed choices, not values from the paper. $L$ may be selected from $\{30,60,120\}$ using validation only; the prior remains fixed. This score measures empirical recurrence under the threshold definition, not causality or statistical significance, and can be inflated by common market movements or follower volatility.
+
+**Use inside GraphMixer.** For each sampled historical interaction, append its scalar $w_{ij}(u)$, frozen when that event becomes available, to the baseline edge-feature vector $x_{ij}(u)$. Apply a trainable linear projection $P:\mathbb{R}^{d+1}\to\mathbb{R}^{d}$ to $[x_{ij}(u);w_{ij}(u)]$ before the existing GraphMixer temporal encoding and mixer; initialize $P$ as $[I\;0]$, so the initial representation is identical to the baseline. The original temporal encoding, node-mixing and prediction head remain unchanged. At a prediction cutoff q, only edges with completion time $u<q$ are available; no weight computed from the candidate's future follower return is supplied. Any current leader features are restricted to information available at q. Implementation details will be checked against the released code, and the original unmodified GM will remain the primary baseline. A constant-weight projection control will distinguish the value of historical weights from the extra projection parameters.
+
+**Optional alternative:** If time and resources permit, use a GNN on consecutive historical graph snapshots followed by GRU or LSTM; compare it on the same prediction cutoff and data. This is optional, not a replacement for specifying or evaluating the weighted model.
 
 ### Evaluation Plan
 
-The extended approach will be compared with the **reproduced GraphMixer baseline** using the same positive and negative samples and **AP, ROC-AUC, Recall@K, and MRR**. The baseline and any implemented weighted or spatio-temporal variants will be compared. Edge weights will be computed only after their historical events are fully observed to prevent future-information leakage. Ablation experiments will assess the contribution of edge weights; results will be reported even without performance gains.
+The extended approach will be compared with the **reproduced GraphMixer baseline** using the same chronological cutoffs, feature availability, positive and negative samples, and AP, ROC-AUC, Recall@1/5/10 and MRR. We will reproduce the paper's protocol: one randomly selected negative destination per positive for AP/ROC-AUC and candidate-destination ranking for Recall@K/MRR. The paper notes that its negatives can include other simultaneous true links; this limitation and the exact candidate set will be documented. Model and window selection will use validation only, followed by a single final test evaluation per run; five seeded runs and mean ± standard deviation will be reported where feasible.
+
+Ablations will compare (1) unmodified GM, (2) the same projection with constant weight 0.5, and (3) the proposed historical weight, using matched seeds and samples. We will also report the distribution of pairwise n and weights, and evaluate sensitivity to $\epsilon$ and $\tau$ on regenerated graphs if feasible. All variants will use only completed historical events at the prediction cutoff; if the original reproduction exposes future information through edge timestamps or dynamic features, we will report both the exact reproduction and a leakage-safe comparison rather than presenting them as equivalent.
 
 ## Challenges and Resources
 
