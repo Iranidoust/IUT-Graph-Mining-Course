@@ -39,7 +39,7 @@ Krstev et al. [1] formulate financial lead–lag detection as temporal graph lin
 
 ### Numerical results of the reference paper
 
-For the main setting, the paper reports the following **test results, mean ± standard deviation over five runs**, for GraphMixer (GM), with $\epsilon = 5\%$ and $\tau = 1$ day [1, Tables 1–2]. AAUC in the paper denotes area under the ROC curve (ROC-AUC).
+For the main setting, the paper reports the following **test results, mean ± standard deviation over five runs**, for GraphMixer (GM), with $\epsilon = 5\char37$ and $\tau = 1$ day [1, Tables 1–2]. AAUC in the paper denotes area under the ROC curve (ROC-AUC).
 
 | Lead–lag event definition | AP | ROC-AUC | Recall@1 | Recall@5 | Recall@10 | MRR |
 |---|---:|---:|---:|---:|---:|---:|
@@ -52,11 +52,11 @@ For context, GM-TNF achieves AP 0.749 ± 0.005 and ROC-AUC 0.814 ± 0.004 in the
 
 ### Dataset(s)
 
-The project will use the public dataset and code of Krstev et al. [1]. The raw data were collected through CityFalcon APIs from NYSE and CME Group: **37 assets, comprising 29 stocks and 8 commodities**, selected across energy, technology, materials, automotive and industrials. The paper's data-collection section gives **17 June 2019–12 June 2024**, at daily resolution. It reports **1,257 time steps** after omitting market closures; for $\epsilon = 5\%$ and $\tau = 1$, the mean node degree is 2.99 ± 3.16 and the mean number of links per day is 14.04 ± 34.82 [1, Appendix B]. These figures describe the authors' graph, not results from our own preprocessing.
+The project will use the public dataset and code of Krstev et al. [1]. The raw data were collected through CityFalcon APIs from NYSE and CME Group: **37 assets, comprising 29 stocks and 8 commodities**, selected across energy, technology, materials, automotive and industrials. The paper's data-collection section gives **17 June 2019–12 June 2024**, at daily resolution. It reports **1,257 time steps** after omitting market closures; for $\epsilon = 5\char37$ and $\tau = 1$, the mean node degree is 2.99 ± 3.16 and the mean number of links per day is 14.04 ± 34.82 [1, Appendix B]. These figures describe the authors' graph, not results from our own preprocessing.
 
 **Node and edge features.** Each asset has a 384-dimensional description embedding, obtained from GPT-4o-generated descriptions using paraphrase-MiniLM-L6-v2. The collected daily data include close, open, high, low, change, percentage change, VWAP, technical indicators (ADX, RSI, Williams %R, DEMA, TEMA, WMA and standard deviation), and CityFalcon sentiment. The paper evaluates three feature configurations: description embeddings only (384 dimensions per node, 768 per edge); embeddings plus closing price (385/770); and embeddings plus prices, financial indicators and sentiment (400/800). Edge features concatenate the source and destination asset vectors [1, §4.1]. In ordinary GM, description embeddings are used for nodes and time-varying features are incorporated into links; GM-TNF treats temporal node features differently [1, Appendix E]. The exact available columns, missing-value treatment and feature timestamps will be verified against the released files and implementation.
 
-**Event definition and graph parameters.** Let $P_{i,t}$ be the closing price and $r_{i,t} = 100\frac{P_{i,t}-P_{i,t-1}}{P_{i,t-1}}$ the daily percentage return. For $i\ne j$, a directed event $i\to j$ with leader date s exists if, for $\epsilon = 5$ and $\tau = 1$ trading step, either $r_{i,s}\ge\epsilon$ and $r_{j,s+\tau}\ge\epsilon$, or $r_{i,s}\le-\epsilon$ and $r_{j,s+\tau}\le-\epsilon$. The increases-only scenario retains only the first condition. Thus the threshold is **5% for each return**, not a 5% difference between the two; $\tau$ is a lag in daily observations, not an edge weight. The follower need not move by the same magnitude as the leader. The paper timestamps the edge at the leader date s, but its label becomes observable only after the close at $s+\tau$. For sensitivity analysis it considers $\epsilon\in\{4\%,5\%,6\%\}$ and $\tau\in\{1,2,7,10,14,21\}$ days [1, Table 6]. The exact calendar/trading-day interpretation and implementation will be checked before regenerating each graph.
+**Event definition and graph parameters.** Let $P_{i,t}$ be the closing price and $r_{i,t} = 100\frac{P_{i,t}-P_{i,t-1}}{P_{i,t-1}}$ the daily percentage return. For $i\ne j$, a directed event $i\to j$ with leader date s exists if, for $\epsilon = 5$ and $\tau = 1$ trading step, either $r_{i,s}\ge\epsilon$ and $r_{j,s+\tau}\ge\epsilon$, or $r_{i,s}\le-\epsilon$ and $r_{j,s+\tau}\le-\epsilon$. The increases-only scenario retains only the first condition. Thus the threshold is **5% for each return**, not a 5% difference between the two; $\tau$ is a lag in daily observations, not an edge weight. The follower need not move by the same magnitude as the leader. The paper timestamps the edge at the leader date s, but its label becomes observable only after the close at $s+\tau$. For sensitivity analysis it considers $\epsilon\in\lbrace 4\char37,5\char37,6\char37 \rbrace$ and $\tau\in\lbrace 1,2,7,10,14,21\rbrace$ days [1, Table 6]. The exact calendar/trading-day interpretation and implementation will be checked before regenerating each graph.
 
 **Chronological split and reporting caveat.** The paper specifies source-event dates of 17 June 2019–19 June 2023 for training, 20 June–18 December 2023 for validation, and 19 December 2023–12 June 2024 for testing. It also reports 1,037, 130 and 130 trading days for these splits [1, Appendix D], which sum to **1,297**, inconsistent with its stated **1,257** total time steps. Appendix B also gives the dataset endpoints in the reverse order to §3.2. We will not silently reconcile these discrepancies: the released timestamps and split code will be checked, actual counts reported, and any deviation from the paper documented. Events crossing split boundaries will be handled by follower-observation time to prevent leakage, with any departure from the reference implementation explicitly reported.
 
@@ -67,31 +67,28 @@ The project will use the public dataset and code of Krstev et al. [1]. The raw d
 **Phase 2 — Proposed weighted GraphMixer:** The primary extension estimates an ordered pair's historical tendency to repeat an aligned event; it does **not** equate a large single-day price change with a strong lead–lag relationship. For each ordered pair $(i,j)$, let $L=60$ daily observations and let u be the completion time of a historical edge $i\to j$ whose leader date is $s=u-\tau$. Immediately **before** processing the event completed at u, define the eligible historical leader dates
 
 $$
-H_{ij,u}=\{d: u-L\le d,\ d+\tau<u,\ r_{i,d}\ \text{and}\ r_{j,d+\tau}\ \text{are available}\}.
+H_{ij,u}=\lbrace d: u-L\le d,\; d+\tau\lt u,\; r_{i,d}\; \text{and}\; r_{j,d+\tau}\; \text{are available}\rbrace.
 $$
 
 The strict inequality excludes the event itself and all events completing at the same time. For the both-directions scenario, define
 
 $$
-A_{i,d}=\mathbf{1}\{|r_{i,d}|\ge\epsilon\},
+A_{i,d}=\mathbf{1}\lbrace \lvert r_{i,d}\rvert \ge\epsilon\rbrace,
 $$
 
 $$
-B_{ij,d}=\mathbf{1}\left\{\begin{aligned}
-&r_{i,d}\ge\epsilon,\ r_{j,d+\tau}\ge\epsilon\\
-&\text{or } r_{i,d}\le-\epsilon,\ r_{j,d+\tau}\le-\epsilon
-\end{aligned}\right\}.
+B_{ij,d}=\mathbf{1}\lbrace (r_{i,d}\ge\epsilon\land r_{j,d+\tau}\ge\epsilon)\lor(r_{i,d}\le-\epsilon\land r_{j,d+\tau}\le-\epsilon)\rbrace.
 $$
 
-For the increases-only scenario replace A by $\mathbf{1}\{r_{i,d}\ge\epsilon\}$ and B by $\mathbf{1}\{r_{i,d}\ge\epsilon,\ r_{j,d+\tau}\ge\epsilon\}$. Let $n_{ij}(u)=\sum_{d\in H_{ij,u}} A_{i,d}$ and $k_{ij}(u)=\sum_{d\in H_{ij,u}} B_{ij,d}$. The scalar weight assigned to the completed historical edge is
+For the increases-only scenario replace A by $\mathbf{1}\lbrace r_{i,d}\ge\epsilon\rbrace$ and B by $\mathbf{1}\lbrace r_{i,d}\ge\epsilon,\; r_{j,d+\tau}\ge\epsilon\rbrace$. Let $n_{ij}(u)=\sum_{d\in H_{ij,u}} A_{i,d}$ and $k_{ij}(u)=\sum_{d\in H_{ij,u}} B_{ij,d}$. The scalar weight assigned to the completed historical edge is
 
 $$
 w_{ij}(u)=\frac{k_{ij}(u)+1}{n_{ij}(u)+2}\in[0,1].
 $$
 
-This is a Beta(1,1)-smoothed estimate of the frequency of follower alignment conditional on a qualifying leader movement. It includes non-events in the denominator, uses only past completed outcomes, gives 0.5 when there is no eligible history, and is computed separately for $i\to j$ and $j\to i$. At the beginning of the dataset, $H_{ij,u}$ is truncated to available observations; dates with missing required returns are excluded from **both** counts. $L=60$ and the prior are proposed choices, not values from the paper. $L$ may be selected from $\{30,60,120\}$ using validation only; the prior remains fixed. This score measures empirical recurrence under the threshold definition, not causality or statistical significance, and can be inflated by common market movements or follower volatility.
+This is a Beta(1,1)-smoothed estimate of the frequency of follower alignment conditional on a qualifying leader movement. It includes non-events in the denominator, uses only past completed outcomes, gives 0.5 when there is no eligible history, and is computed separately for $i\to j$ and $j\to i$. At the beginning of the dataset, $H_{ij,u}$ is truncated to available observations; dates with missing required returns are excluded from **both** counts. $L=60$ and the prior are proposed choices, not values from the paper. $L$ may be selected from $\lbrace 30,60,120\rbrace$ using validation only; the prior remains fixed. This score measures empirical recurrence under the threshold definition, not causality or statistical significance, and can be inflated by common market movements or follower volatility.
 
-**Use inside GraphMixer.** For each sampled historical interaction, append its scalar $w_{ij}(u)$, frozen when that event becomes available, to the baseline edge-feature vector $x_{ij}(u)$. Apply a trainable linear projection $P:\mathbb{R}^{d+1}\to\mathbb{R}^{d}$ to $[x_{ij}(u);w_{ij}(u)]$ before the existing GraphMixer temporal encoding and mixer; initialize $P$ as $[I\;0]$, so the initial representation is identical to the baseline. The original temporal encoding, node-mixing and prediction head remain unchanged. At a prediction cutoff q, only edges with completion time $u<q$ are available; no weight computed from the candidate's future follower return is supplied. Any current leader features are restricted to information available at q. Implementation details will be checked against the released code, and the original unmodified GM will remain the primary baseline. A constant-weight projection control will distinguish the value of historical weights from the extra projection parameters.
+**Use inside GraphMixer.** For each sampled historical interaction, append its scalar $w_{ij}(u)$, frozen when that event becomes available, to the baseline edge-feature vector $x_{ij}(u)$. Apply a trainable linear projection $P:\mathbb{R}^{d+1}\to\mathbb{R}^{d}$ to $[x_{ij}(u);w_{ij}(u)]$ before the existing GraphMixer temporal encoding and mixer; initialize $P$ as $[I\;0]$, so the initial representation is identical to the baseline. The original temporal encoding, node-mixing and prediction head remain unchanged. At a prediction cutoff q, only edges with completion time $u\lt q$ are available; no weight computed from the candidate's future follower return is supplied. Any current leader features are restricted to information available at q. Implementation details will be checked against the released code, and the original unmodified GM will remain the primary baseline. A constant-weight projection control will distinguish the value of historical weights from the extra projection parameters.
 
 **Optional alternative:** If time and resources permit, use a GNN on consecutive historical graph snapshots followed by GRU or LSTM; compare it on the same prediction cutoff and data. This is optional, not a replacement for specifying or evaluating the weighted model.
 
