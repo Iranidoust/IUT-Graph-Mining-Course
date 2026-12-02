@@ -69,6 +69,21 @@ The proposed framework will contain three main components:
 
 The central training principle will remain healthy-only: ASD examples will not be used to train the encoder, learn the contrastive representations, fit preprocessing transformations, select features, or determine the anomaly threshold.
 
+### Base paper and reproduction
+
+Ebadi et al. (2025) [1] is selected as the primary reference. We will reproduce its GAMLSS-based functional connectivity normative modeling for healthy controls and ASD participants. The resulting deviation scores will be aggregated into subject-level anomaly scores and compared with our proposed method using identical data splits and evaluation metrics.
+
+**Dataset and Graph Construction**  
+Following [1], resting-state EEG signals from HBN will be reconstructed using eLORETA and mapped onto 68 cortical regions using the Desikan-Killiany atlas. Orthogonalized AEC will be computed across five frequency bands: delta (1–4 Hz), theta (4–8 Hz), alpha (8–13 Hz), beta (13–30 Hz), and gamma (30–45 Hz). Each participant will be represented by five weighted 68 × 68 adjacency matrices. Node features will include region identity, weighted node strength, and frequency-band identity.
+
+HBN is preferred over ABIDE because standard ABIDE datasets primarily contain MRI and fMRI data, whereas our approach requires frequency-specific EEG connectivity.
+
+**Multiplex Graph Encoder**  
+A shared two-layer weighted GCN (74 → 64 → 32) will process each frequency band using the same trainable parameters. Global mean pooling will produce band-specific embeddings, which will be combined through attention pooling into a 32-dimensional subject embedding. Separate band-specific encoders will be evaluated as an architectural ablation.
+
+**Evaluation**  
+The reproduced GAMLSS method will be included as an additional baseline. All methods will be compared using ROC-AUC, PR-AUC, and sensitivity at a threshold calibrated to 5% FPR on healthy calibration data.
+
 ### Data leakage prevention and calibration
 
 All data-dependent preprocessing operations, including feature scaling and any fitted correction or transformation, will be estimated using the healthy training partition only and then applied unchanged to calibration and test participants. If age or other covariates are considered, their treatment will be defined without using the held-out test labels or test outcomes. Splits will be made at the participant level.
@@ -103,19 +118,16 @@ Ablation experiments will examine the effect of contrastive pre-training, multip
 
 ## References
 
-1. A. Ebadi et al., “Beyond homogeneity: charting the landscape of heterogeneity in neurodevelopmental and psychiatric electroencephalography,” *Translational Psychiatry*, vol. 15, art. 223, 2025, doi: [10.1038/s41398-025-03441-0](https://doi.org/10.1038/s41398-025-03441-0).
-2. L. Ruff et al., “Deep one-class classification,” in *Proceedings of the 35th International Conference on Machine Learning (ICML)*, PMLR, vol. 80, 2018, pp. 4393–4402.
-3. C. Qiu, M. Kloft, S. Mandt, and M. Rudolph, “Raising the bar in graph-level anomaly detection,” in *Proceedings of the International Joint Conference on Artificial Intelligence (IJCAI)*, 2022.
-4. Y. You et al., “Graph contrastive learning with augmentations,” in *Advances in Neural Information Processing Systems*, vol. 33, 2020.
-5. Y. Ren, Z. Xia, Y. Zhang, and Z. Jiao, “Brain-Shapelet: A framework for capturing instantaneous abnormalities in brain activity for autism spectrum disorder diagnosis,” *IEEE Transactions on Neural Systems and Rehabilitation Engineering*, vol. 33, 2025.
-6. N. Wang, D. Yao, L. Ma, and M. Liu, “Multi-site clustering and nested feature extraction for identifying autism spectrum disorder with resting-state fMRI,” *Medical Image Analysis*, vol. 75, art. 102279, 2022.
+1. A. Ebadi et al., "Beyond homogeneity: charting the landscape of heterogeneity in neurodevelopmental and psychiatric electroencephalography," *Translational Psychiatry*, vol. 15, art. 223, 2025, doi: 10.1038/s41398-025-03441-0.
+2. L. Ruff et al., "Deep one-class classification," in *Proceedings of the 35th International Conference on Machine Learning (ICML)*, PMLR, vol. 80, 2018, pp. 4393–4402.
+3. C. Qiu, M. Kloft, S. Mandt, and M. Rudolph, "Raising the bar in graph-level anomaly detection," in *Proceedings of the International Joint Conference on Artificial Intelligence (IJCAI)*, 2022.
+4. Y. You et al., "Graph contrastive learning with augmentations," in *Advances in Neural Information Processing Systems*, vol. 33, 2020.
+5. Y. Ren, Z. Xia, Y. Zhang, and Z. Jiao, "Brain-Shapelet: A framework for capturing instantaneous abnormalities in brain activity for autism spectrum disorder diagnosis," *IEEE Transactions on Neural Systems and Rehabilitation Engineering*, vol. 33, 2025.
+6. N. Wang, D. Yao, L. Ma, and M. Liu, "Multi-site clustering and nested feature extraction for identifying autism spectrum disorder with resting-state fMRI," *Medical Image Analysis*, vol. 75, art. 102279, 2022.
 
 ---
 
-**Student Signature(s):**
-
-Armita Ashab-yamin: ______________________________
-
-Alireza Aramimehr: ______________________________
-
+**Student Signature(s):**  
+Armita Ashab-yamin: _________________________,  
+Alireza Aramimehr: _________________________  
 **Date:** November 19, 2026
