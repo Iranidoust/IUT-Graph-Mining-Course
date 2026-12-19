@@ -22,3 +22,7 @@ drop_feature_rate_1: 0.1
 drop_feature_rate_2: 0.2
 eval_ratio: 0.1
 seed: 38108
+
+patience: 32
+min_epochs: 256
+min_delta: 1.0e-04
