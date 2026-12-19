@@ -1,0 +1,24 @@
+activation: relu
+base_model: GCNConv
+num_layers: 2
+num_hidden: 512           
+num_proj_hidden: 512
+learning_rate: 1.0e-05     
+                           
+weight_decay: 1.0e-05      
+num_epochs: 1024           
+tau: 0.5                   
+top_pos: 4                                       
+top_neg: 4                 
+counterpart_positive: true 
+                           
+beta: 7            
+lamda: 0.3                 
+hop: 2                     
+zeta: 30                   
+drop_edge_rate_1: 0.3
+drop_edge_rate_2: 0.4
+drop_feature_rate_1: 0.1
+drop_feature_rate_2: 0.2
+eval_ratio: 0.1
+seed: 38108
