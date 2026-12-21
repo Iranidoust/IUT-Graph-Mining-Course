@@ -1,0 +1,29 @@
+# DBLP:
+activation: relu
+base_model: GCNConv
+num_layers: 2
+num_hidden: 2048           
+num_proj_hidden: 2048
+learning_rate: 0.00005     
+                           
+weight_decay: 1.0e-05      
+num_epochs: 256           
+tau: 0.9                   
+top_pos: 8                                       
+top_neg: 8                 
+counterpart_positive: true 
+                           
+beta: 4           
+lamda: 0.3                 
+hop: 2                     
+zeta: 50                   
+drop_edge_rate_1: 0.3
+drop_edge_rate_2: 0.4
+drop_feature_rate_1: 0.1
+drop_feature_rate_2: 0.2
+eval_ratio: 0.1
+seed: 38108
+
+patience: 32
+min_epochs: 16
+min_delta: 1.0e-04
