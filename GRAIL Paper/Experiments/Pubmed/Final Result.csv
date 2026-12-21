@@ -1,0 +1,8 @@
+,Metric,Values
+0,Validation Accuracy,85.4388635210553
+1,Validation F1-Score,85.4388635210553
+2,Test Accuracy,86.23771790808242
+3,Test F1-Score,86.23771790808242
+4,Best Test Accuracy,86.26941362916007
+5,Final Epoch,512.0
+6,Max Epoch,512.0
