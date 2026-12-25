@@ -20,6 +20,7 @@ Since the proposal, significant progress has been made toward developing a neuro
 ### Objective 1: Implementation and Reproduction of the REFUEL Framework
 The first objective was to implement the REFUEL framework as a baseline for neuro-symbolic node classification. The framework was implemented and evaluated using the Elliptic dataset. The dataset was divided into training and testing subsets using a 70:30 split, resulting in 32,594 training nodes and 13,970 test nodes. Two feature representations were prepared to investigate their impact on model performance: continuous features and entropy-based discretized features. Initial experiments were conducted under different configurations, including the presence or absence of unlabeled neighboring nodes and different numbers of training epochs. The best preliminary result was obtained using discretized features without unlabeled neighbors after 300 epochs, achieving 98.35% accuracy and 95.15% macro-F1. These experiments established a baseline and provided insights into the influence of feature representation and graph context on REFUEL performance.
 
+
 ### Objective 2: Extraction and Preparation of RACER Rules for Feature Augmentation
 
 The second objective was to employ RACER as an alternative rule extraction method to generate interpretable knowledge for feature augmentation. RACER was applied to the dataset to extract classification rules, and the resulting rules were saved for subsequent use in the proposed architecture. This step is important because it separates rule extraction from the GAT training process and allows the extracted rules to be reused without repeating the extraction procedure. The extracted rules will serve as the basis for constructing rule-based feature representations. This objective has been partially completed, as rule extraction and storage have been accomplished, while their integration into the feature augmentation pipeline remains to be implemented.
@@ -48,6 +49,9 @@ Among the evaluated configurations, the discretized-feature setting without addi
 In parallel, the RACER algorithm was applied to extract classification rules from the Elliptic data. The extracted rules were saved for subsequent experiments. This provides the foundation for the next development stage, which will integrate RACER-derived rule representations into the existing feature augmentation pipeline and evaluate their contribution to GAT-based node classification.
 
 ### Preliminary Results
+
+The table compares the overall performance of REFUEL across five experimental configurations, considering feature representation, the inclusion of unlabeled neighbors, and the number of training epochs. Configuration E1 achieved the best results, with an accuracy of 98.35% and a Macro-F1 score of 95.15%.
+
 **Table 1. Overall Performance of REFUEL under Different Experimental Configurations**
 
 | Experiment | Feature Type | Unlabeled Neighbors | Epochs | Accuracy (%) | Macro-F1 (%) |
@@ -58,6 +62,8 @@ In parallel, the RACER algorithm was applied to extract classification rules fro
 | E4 | Discretized | Yes | 100 | 97.89 | 93.61 |
 | E5 | Discretized | Yes | 300 | 98.20 | 94.71 |
 
+The table presents the Precision, Recall, and F1-score of each class under the best-performing configuration (E1). The model achieved an F1-score of 91.22% for the minority class (Class 0) and 99.09% for the majority class (Class 1), indicating its ability to identify both classes despite the imbalanced class distribution.
+
 **Table 2. Class-wise Performance of the Best Configuration**
 
 | Class | Precision (%) | Recall (%) | F1-score (%) |
@@ -66,6 +72,8 @@ In parallel, the RACER algorithm was applied to extract classification rules fro
 | Class 1 (Majority) | 98.71 | 99.47 | 99.09 |
 | Macro Average | — | — | 95.15 |
 | Weighted Average | — | — | 98.32 |
+
+The figure presents the Precision, Recall, and F1-score for both classes (Class 0 and Class 1) under the best REFUEL configuration (E1). The results show stronger performance on the majority class, while the model also achieves a relatively high F1-score of 91.22% on the minority class.
 
 ![Class-wise precision, recall, and F1-score of the best REFUEL configuration.](class_performance.png)
 
