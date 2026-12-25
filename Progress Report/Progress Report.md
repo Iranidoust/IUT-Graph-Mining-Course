@@ -20,6 +20,8 @@ Since the proposal, significant progress has been made toward developing a neuro
 ### Objective 1: Implementation and Reproduction of the REFUEL Framework
 The first objective was to implement the REFUEL framework as a baseline for neuro-symbolic node classification. The framework was implemented and evaluated using the Elliptic dataset. The dataset was divided into training and testing subsets using a 70:30 split, resulting in 32,594 training nodes and 13,970 test nodes. Two feature representations were prepared to investigate their impact on model performance: continuous features and entropy-based discretized features. Initial experiments were conducted under different configurations, including the presence or absence of unlabeled neighboring nodes and different numbers of training epochs. The best preliminary result was obtained using discretized features without unlabeled neighbors after 300 epochs, achieving 98.35% accuracy and 95.15% macro-F1. These experiments established a baseline and provided insights into the influence of feature representation and graph context on REFUEL performance.
 ![Overall architecture of the REFUEL framework, illustrating rule extraction, rule refinement, rule-based feature representation, and GAT-based node classification.](Screenshot.jpg)
+*Figure 1. Overall architecture of the REFUEL framework, illustrating rule extraction, rule refinement, rule-based feature representation, and GAT-based node classification.*
+
 
 
 
@@ -78,6 +80,8 @@ The table presents the Precision, Recall, and F1-score of each class under the b
 The figure presents the Precision, Recall, and F1-score for both classes (Class 0 and Class 1) under the best REFUEL configuration (E1). The results show stronger performance on the majority class, while the model also achieves a relatively high F1-score of 91.22% on the minority class.
 
 ![Class-wise precision, recall, and F1-score of the best REFUEL configuration.](class_performance.png)
+*Figure 2. Class-wise precision, recall, and F1-score of the best REFUEL configuration.*
+
 
 ## Challenges Encountered and Resolutions
 
