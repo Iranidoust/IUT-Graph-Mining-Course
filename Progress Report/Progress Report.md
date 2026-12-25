@@ -67,7 +67,7 @@ In parallel, the RACER algorithm was applied to extract classification rules fro
 | Macro Average | — | — | 95.15 |
 | Weighted Average | — | — | 98.32 |
 
-![Class-wise precision, recall, and F1-score of the best REFUEL configuration.](class_performance.png>
+![Class-wise precision, recall, and F1-score of the best REFUEL configuration.](class_performance.png)
 
 ## Challenges Encountered and Resolutions
 
