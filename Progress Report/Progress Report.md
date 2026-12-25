@@ -19,6 +19,8 @@ Since the proposal, significant progress has been made toward developing a neuro
 
 ### Objective 1: Implementation and Reproduction of the REFUEL Framework
 The first objective was to implement the REFUEL framework as a baseline for neuro-symbolic node classification. The framework was implemented and evaluated using the Elliptic dataset. The dataset was divided into training and testing subsets using a 70:30 split, resulting in 32,594 training nodes and 13,970 test nodes. Two feature representations were prepared to investigate their impact on model performance: continuous features and entropy-based discretized features. Initial experiments were conducted under different configurations, including the presence or absence of unlabeled neighboring nodes and different numbers of training epochs. The best preliminary result was obtained using discretized features without unlabeled neighbors after 300 epochs, achieving 98.35% accuracy and 95.15% macro-F1. These experiments established a baseline and provided insights into the influence of feature representation and graph context on REFUEL performance.
+![Overall architecture of the REFUEL framework, illustrating rule extraction, rule refinement, rule-based feature representation, and GAT-based node classification.](Screenshot.jpg)
+
 
 
 ### Objective 2: Extraction and Preparation of RACER Rules for Feature Augmentation
