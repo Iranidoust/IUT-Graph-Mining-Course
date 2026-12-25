@@ -1,16 +1,15 @@
 # Graph Mining Course Project Progress Report 
 
 **Submission Date:** 25/12/2026
-**Course:** Graph Mining [4041]  
+**Course:** Graph Mining [4051]  
 **Instructor:** [Dr. Zeinab Maleki]  
 **Project Title:** Neuro-Symbolic Graph Neural Networks: Enhancing Imbalanced Node Classification via Rule-Based Feature Augmentation and Semantic Graph Rewiring
 
 ## Student Information
 - **Student Name(s):** Hossein Ghorbani , Hossein Karimy Moghaddam
 - **Student ID(s):** 40411654,40412294 
-- **Email(s):** h.karimy@ec.iut.ac.ir, h.ghorbanikahrizsangi@ec.iut.ac.ir
+- **Email(s):** h.ghorbanikahrizsangi@ec.iut.ac.ir , h.karimy@ec.iut.ac.ir
 
-## Executive Summary
 ## Executive Summary
 
 Since the proposal, significant progress has been made toward developing a neuro-symbolic approach for graph-based node classification. First, the REFUEL framework was implemented and evaluated on the Elliptic dataset to establish a baseline for subsequent comparisons. The dataset was divided into training and testing subsets using a 70:30 split. Two feature representations were prepared: continuous features and discretized features obtained through entropy-based discretization. Several experiments were conducted to investigate the effects of feature representation, unlabeled neighbor nodes, and the number of training epochs on model performance. The preliminary results showed that discretized features achieved better overall performance than continuous features under the tested configurations, while including unlabeled neighbors resulted in only marginal improvements. In parallel, RACER was applied to the dataset to extract classification rules, which were subsequently saved for reuse in the proposed architecture. This step establishes the foundation for replacing the Random Forest-based rule extraction component of REFUEL with RACER. Overall, the work remains aligned with the original project objectives. The next phase will focus on integrating the extracted RACER rules with the Graph Attention Network (GAT), followed by systematic experiments and comparisons against the REFUEL baseline.
@@ -111,5 +110,5 @@ The figure presents the Precision, Recall, and F1-score for both classes (Class 
 - Submit as PDF via [github] by [due date].  
 
 
-**Student Signature(s):** Hossein Ghorbani 
+**Student Signature(s):** Hossein Ghorbani , Hossein Karimy Moghaddam
 25/12/2026
