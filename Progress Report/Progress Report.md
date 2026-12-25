@@ -3,7 +3,8 @@
 **Submission Date:** 25/12/2026
 **Course:** Graph Mining [4051]  
 **Instructor:** [Dr. Zeinab Maleki]  
-**Project Title:** Neuro-Symbolic Graph Neural Networks: Enhancing Imbalanced Node Classification via Rule-Based Feature Augmentation and Semantic Graph Rewiring
+**Project Title:** Neuro-Symbolic Graph Neural Networks: Enhancing Imbalanced Node Classification via Rule-Based Feature Augmentation and Semantic Graph Rewiring  
+**Code Repository:** [GitHub Repository](https://github.com/HosseinKarimy/GraphMiningProject/)
 
 ## Student Information
 - **Student Name(s):** Hossein Ghorbani , Hossein Karimy Moghaddam
@@ -31,7 +32,7 @@ The second objective was to employ RACER as an alternative rule extraction metho
 ### Objective 3: Integration of RACER-based Feature Augmentation with GAT and Evaluation
 
 The third objective is to integrate RACER-derived rule representations with the original node features and use the augmented features as input to a Graph Attention Network (GAT). The main purpose is to investigate whether RACER-based feature augmentation can improve node classification performance compared with the REFUEL baseline. The initial implementation and evaluation of REFUEL provide a reference point for this comparison. However, the complete RACER-GAT integration and its experimental evaluation are still in progress. The next stage will focus on constructing rule-based feature vectors, combining them with the original node features, and evaluating the resulting architecture using Accuracy, Macro-F1, and other class-sensitive metrics. This objective remains aligned with the original project goal of improving node classification through rule-based feature augmentation.
-![feature work](Screenshot2.jpg)
+![future work](Screenshot2.jpg)
 
 *Figure 2. Feature works.*
 
@@ -53,6 +54,8 @@ The implementation was developed using Python, PyTorch, DGL, and Scikit-learn. S
 Among the evaluated configurations, the discretized-feature setting without additional unlabeled neighbors and with 300 epochs achieved the best preliminary performance, with 98.35% accuracy, 95.15% macro-F1, and 91.22% F1-score for the minority class. The results also indicated that discretized features provided a modest improvement over continuous features in the tested configuration, whereas adding unlabeled neighboring nodes resulted in only marginal changes.
 
 In parallel, the RACER algorithm was applied to extract classification rules from the Elliptic data. The extracted rules were saved for subsequent experiments. This provides the foundation for the next development stage, which will integrate RACER-derived rule representations into the existing feature augmentation pipeline and evaluate their contribution to GAT-based node classification.
+
+The codebase builds upon reference implementations of REFUEL and RACER, adapted and extended for our experimental pipeline, and is available in our project repository ([GitHub](https://github.com/HosseinKarimy/GraphMiningProject/)).
 
 ### Preliminary Results
 
@@ -103,12 +106,6 @@ The figure presents the Precision, Recall, and F1-score for both classes (Class 
 - Wang, Z., et al. (2021). Relaxed Graph Convolutional Networks.
 - Zhao, J., et al. (2021). GraphSMOTE: Imbalanced Node Classification on Graphs with Directed Graphs. WSDM.
 - Weber, M., et al. (2019). Anti-Money Laundering in Bitcoin: Experimenting with Graph Convolutional Networks for Financial Forensics. KDD.
-
-**Submission Instructions:**  
-- Limit to 2-3 pages (excluding references/figures), single-spaced, 11-12 pt font.  
-- Include visuals (figures/tables) to support claims; ensure they fit within page limits.  
-- Submit as PDF via [github] by [due date].  
-
 
 **Student Signature(s):** Hossein Ghorbani , Hossein Karimy Moghaddam
 25/12/2026
