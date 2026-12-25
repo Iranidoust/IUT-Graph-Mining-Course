@@ -32,6 +32,9 @@ The second objective was to employ RACER as an alternative rule extraction metho
 ### Objective 3: Integration of RACER-based Feature Augmentation with GAT and Evaluation
 
 The third objective is to integrate RACER-derived rule representations with the original node features and use the augmented features as input to a Graph Attention Network (GAT). The main purpose is to investigate whether RACER-based feature augmentation can improve node classification performance compared with the REFUEL baseline. The initial implementation and evaluation of REFUEL provide a reference point for this comparison. However, the complete RACER-GAT integration and its experimental evaluation are still in progress. The next stage will focus on constructing rule-based feature vectors, combining them with the original node features, and evaluating the resulting architecture using Accuracy, Macro-F1, and other class-sensitive metrics. This objective remains aligned with the original project goal of improving node classification through rule-based feature augmentation.
+![feature work](Screenshot2.jpg)
+
+*Figure 2. Feature works.*
 
 ## Work Accomplished
 
@@ -80,7 +83,8 @@ The table presents the Precision, Recall, and F1-score of each class under the b
 The figure presents the Precision, Recall, and F1-score for both classes (Class 0 and Class 1) under the best REFUEL configuration (E1). The results show stronger performance on the majority class, while the model also achieves a relatively high F1-score of 91.22% on the minority class.
 
 ![Class-wise precision, recall, and F1-score of the best REFUEL configuration.](class_performance.png)
-*Figure 2. Class-wise precision, recall, and F1-score of the best REFUEL configuration.*
+
+*Figure 3. Class-wise precision, recall, and F1-score of the best REFUEL configuration.*
 
 
 ## Challenges Encountered and Resolutions
