@@ -21,7 +21,7 @@ clustering_interval: 8
 num_epochs: 512     
 
 pos_weight: 0.5
-top_negative: 16
+top_negative: 8
 top_positive: 64
                
 
