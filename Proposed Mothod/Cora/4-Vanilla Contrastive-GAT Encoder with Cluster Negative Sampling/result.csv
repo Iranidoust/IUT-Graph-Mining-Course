@@ -1,0 +1,12 @@
+,0
+Val Acc,0.6779911373707533
+Val F1,0.6582762612703813
+Test Acc,0.7326440177252584
+Test F1,0.715726870510451
+Total parameters,10404352.0
+Trainable Parameters,10404352.0
+Model Size,39.689453125
+Training Epoch,279.0
+Max Epoch,512.0
+Best Epoch,24.0
+Train Time,62.1678799999936

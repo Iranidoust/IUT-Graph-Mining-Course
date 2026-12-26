@@ -1,0 +1,33 @@
+device: cuda
+seed: 38108
+
+train_ratio: 0.5
+
+activation: relu
+base_model: GCNConv
+num_layers: 2     
+hidden_dim: 1024
+embedding_dim: 512
+learning_rate: 1.0e-04
+weight_decay: 1.0e-05
+
+lambda_inter: 1
+beta: 7
+clustering_interval: 32
+
+
+num_epochs: 512     
+
+pos_weight: 0.5
+top_negative: 16
+top_positive: 64
+               
+
+eval_interval: 4
+patience: 32
+min_epochs: 16
+min_delta: 1.0e-04
+
+warmup_epochs: 16
+lr_decay_epochs: 32    
+min_lr: 1.0e-06
